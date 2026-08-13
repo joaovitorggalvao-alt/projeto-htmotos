@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Heitor Motos</title>
+    <link rel="stylesheet" href="main.css">
+    <app class="js"></app>
+</head>
+
+<body id="topo">
+
+    <header>
+        <h1>Heitor <span>Motos</span></h1>
+        <p>Motos de qualidade e valor que cabe no bolso!</p>
+        <a href="admin.html" target="_blank"> <span class="badge">ADMIN</span> </a>
+    </header>
+
+
+    <section>
+        <div class="container">
+            <div class="product-grid" id="lista-motos">
+
+            </div>
+        </div>
+    </section>
+
+
+
+    <footer>
+            <h2 class="p_inta">Siga-nos em nossas Redes Socias </h2>
+            <p class="linha-social">
+                <a href="https://www.instagram.com/heitormotos/" class="link_insta" target="_blank"> Instagram <img class="insta" src="—Pngtree—white instagram icon png instagram_3562066.png" alt="logo_insta"> </a>
+            </p>
+
+            <h2 class="p_whats">Estamos aqui para te ajudar!</h2>
+            <p class="linha-social">
+                Fale conosco! <img class="Whats" src="—Pngtree—white whatsapp icon png vector_3562063.png" alt="logo_whats">
+            </p>
+            <a href="https://wa.me/5584999101826?" class="link_whats" target="_blank"> <strong>Entrar em contato</strong> </a> 
+            <a href="#" class="topo"> <strong>Voltar ao Início</strong> </a>
+        
+        
+        <p class="fluenza">&copy; 2026 Fluenza Agency - Todos os direitos reservados.</p>
+    </footer>
+
+
+
+
+    <script type="module">
+        // 1. Importa as funções básicas
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+
+        // 2. ADICIONA ESTA LINHA para o Banco de Dados (Firestore)
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        // 3. A tua configuração (copia exatamente o que está na tua imagem)
+        const firebaseConfig = {
+            apiKey: "AIzaSyB_ajib4G336QeW1DlOpiVc8neR6T-PTRk",
+            authDomain: "teste-d142a.firebaseapp.com",
+            projectId: "teste-d142a",
+            storageBucket: "teste-d142a.firebasestorage.app",
+            messagingSenderId: "889780792209",
+            appId: "1:889780792209:web:de65f3f9668dbe2cc14830",
+            measurementId: "G-MVJFMS8GM8"
+        };
+
+        // 4. Inicializa o Firebase
+        const app = initializeApp(firebaseConfig);
+
+        // 5. Inicializa o Firestore e torna-o acessível
+        const db = getFirestore(app);
+
+        // Aqui é onde vamos criar a lógica para salvar as motos depois!
+
+        async function carregarCatalogo() {
+            const querySnapshot = await getDocs(collection(db, "motos"));
+            const grid = document.getElementById('lista-motos');
+
+            grid.innerHTML = ""; // Limpa a grid antes de carregar
+
+            querySnapshot.forEach((doc) => {
+                const moto = doc.data();
+                const textoDescricao = moto.descricao || "Moto disponível no estoque da loja.";
+                // 1. Verificamos se o link existe. Se não existir, usa a Pop 110 padrão.
+                // Importante: verifique se no admin.html você salvou como 'foto' ou 'urlFoto'
+                const imagemExibir = moto.foto ? moto.foto : "https://static.vecteezy.com/ti/vetor-gratis/p1/13529416-design-de-logotipo-de-motocicleta-e-modelo-de-conceito-de-de-silhueta-superbike-moderno-vetor.jpg";
+
+                const cardHtml = `
+              <div class="product-card">
+                  <div class="product-image">
+                      <img src="${imagemExibir}" 
+                           onerror="this.src='https://static.vecteezy.com/ti/vetor-gratis/p1/13529416-design-de-logotipo-de-motocicleta-e-modelo-de-conceito-de-de-silhueta-superbike-moderno-vetor.jpg'" 
+                           alt="Moto">
+                  </div>
+                  <div class="product-info">
+                      <h2 class="product-title">${moto.marca} ${moto.modelo}</h2>
+                      <p class="product-desc">${textoDescricao}.</p>
+                      <span class="price">R$ ${Number(moto.preco).toLocaleString('pt-BR')}</span>
+                      <a href="https://wa.me/5584999101826?text=Olá, tenho interesse na ${moto.modelo}" 
+                         class="btn-contact" target="_blank">
+                         <i class="fab fa-whatsapp"></i> Tenho Interesse
+                      </a>
+                  </div>
+              </div>
+          `;
+
+                grid.innerHTML += cardHtml;
+            });
+        } // <--- ESSA CHAVE ESTAVA FALTANDO PARA FECHAR A FUNÇÃO carregarCatalogo
+
+        carregarCatalogo();
+    </script>
+
+
+
+
+
+</body>
+
+</html>

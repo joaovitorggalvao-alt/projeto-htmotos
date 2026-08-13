@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Cliente - Adicionar Motos</title>
+    <style>
+        /* Essa trava impede que QUALQUER elemento vaze da tela do celular */
+        * {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+        body {
+            font-family: sans-serif;
+            background-color: #2c2929;
+            margin: 0;
+            padding: 20px;
+            color: #fefdfd;
+        }
+
+        /* Caixa Vermelha do Formulário */
+        .form-container {
+            background: #e60303;
+            padding: 30px;
+            border-radius: 8px;
+
+            width: 100%;
+            max-width: 400px;
+            /* No PC não passa disso */
+            margin: 0 auto 40px auto;
+            /* Centraliza a caixa e dá um espaço para a lista de baixo */
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            /* Evita o zoom no iPhone */
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #218838;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+    <div class="form-container">
+        <h2>Cadastrar Moto</h2>
+        <input type="text" id="marca" placeholder="Marca (ex: Honda)">
+        <input type="text" id="modelo" placeholder="Modelo (ex: CB 500 cc)">
+        <input type="text" id="ano" placeholder="Ano (ex: 2026)">
+        <input type="text" id="desc" placeholder="Descrição (ex: x km rodados, semi-nova)">
+        <input type="number" id="preco" placeholder="Preço (R$)">
+        <input type="text" id="foto" placeholder="Link da Foto da Moto (URL)">
+        <button id="btnSalvar">Salvar no Catálogo</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB_ajib4G336QeW1DlOpiVc8neR6T-PTRk",
+            authDomain: "teste-d142a.firebaseapp.com",
+            projectId: "teste-d142a",
+            storageBucket: "teste-d142a.firebasestorage.app",
+            messagingSenderId: "889780792209",
+            appId: "1:889780792209:web:de65f3f9668dbe2cc14830",
+            measurementId: "G-MVJFMS8GM8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // --- TRAVA DE SEGURANÇA ---
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                console.log("Usuário não logado, redirecionando...");
+                window.location.href = "login.html";
+            } else {
+                console.log("Usuário logado:", user.email);
+            }
+        });
+
+        // --- FUNÇÃO DE SALVAR ---
+        const btnSalvar = document.getElementById('btnSalvar');
+
+        btnSalvar.addEventListener('click', async () => {
+            const marcaMoto = document.getElementById('marca').value;
+            const modeloMoto = document.getElementById('modelo').value;
+            const precoMoto = document.getElementById('preco').value;
+            const fotoMoto = document.getElementById('foto').value; // Novo campo
+            const descricaoInput = document.getElementById('desc').value;
+
+            // No momento de salvar (addDoc):
+
+
+            if (!marcaMoto || !modeloMoto || !precoMoto) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            try {
+                // Importante: collection(db, "motos") deve usar o 'db' inicializado acima
+                await addDoc(collection(db, "motos"), {
+                    marca: marcaMoto,
+                    modelo: modeloMoto,
+                    preco: Number(precoMoto),
+                    foto: fotoMoto, // Salva o link da imagem
+                    dataCriacao: new Date(),
+                    descricao: descricaoInput
+                });
+
+                alert("Moto salva com sucesso!");
+                document.getElementById('marca').value = "";
+                document.getElementById('modelo').value = "";
+                document.getElementById('preco').value = "";
+
+            } catch (error) {
+                console.error("Erro detalhado:", error);
+                alert("Erro ao salvar. Verifique se você fez login no login.html primeiro!");
+            }
+        });
+
+
+
+
+        // 1. Função para carregar e listar as motos (Visual)
+        async function carregarMotosAdmin() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "motos"));
+                const container = document.getElementById('lista-motos-admin');
+                container.innerHTML = "";
+
+                querySnapshot.forEach((documento) => {
+                    const dados = documento.data(); // Isso resolve o erro de "dados is not defined"
+                    const id = documento.id;
+
+                    // Estilos direto no HTML para não ter erro de CSS
+                    container.innerHTML += `
+                <div style="background-color: #2c2c2c; border: 1px solid #444; padding: 15px; margin-bottom: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; color: white;">
+                    <div style="display: flex; flex-direction: column; text-align: left;">
+                        <strong style="font-size: 1.1rem; color: white;">${dados.marca} ${dados.modelo}</strong>
+                        <span style="color: #bbb; font-size: 0.9rem;">R$ ${dados.preco}</span>
+                    </div>
+                    <button onclick="apagarMotoBanco('${id}')" 
+                            style="background-color: #ff4d4d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: auto; font-weight: bold;">
+                        Excluir
+                    </button>
+                </div>
+            `;
+                });
+            } catch (error) {
+                console.error("Erro ao carregar lista:", error);
+            }
+        }
+
+        // 2. Função para deletar (Exportada para o Window)
+        window.apagarMotoBanco = async (id) => {
+            if (confirm("Tem certeza que deseja remover esta moto do catálogo?")) {
+                try {
+                    // Importante: use a variável 'doc' que você importou do Firebase
+                    await deleteDoc(doc(db, "motos", id));
+                    alert("Moto excluída com sucesso!");
+                    carregarMotosAdmin(); // Recarrega a lista automaticamente
+                } catch (error) {
+                    console.error("Erro ao deletar:", error);
+                    alert("Erro ao deletar a moto.");
+                }
+            }
+        };
+
+        // 3. Inicializa a lista ao abrir a página
+        carregarMotosAdmin();
+
+
+
+
+    </script>
+    <h2>Gerenciar Motos Cadastradas</h2>
+    <div id="lista-motos-admin">
+    </div>
+
+</body>
+
+</html>
